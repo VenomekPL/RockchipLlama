@@ -18,7 +18,6 @@ from api.model_routes import router as model_router
 from api.ollama_routes import router as ollama_router
 from api.image_routes import router as image_router
 from config.settings import settings
-from models.rkllm_model import RKLLMModel
 from models.model_manager import model_manager
 
 from contextlib import asynccontextmanager
