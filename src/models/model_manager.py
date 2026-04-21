@@ -15,10 +15,20 @@ if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
 from config.settings import settings
-from .rkllm_model import RKLLMModel
 from .stable_diffusion import StableDiffusionRKNN
 
 logger = logging.getLogger(__name__)
+
+try:
+    from .rkllm_model import RKLLMModel
+    RKLLM_BACKEND = "real"
+except Exception as import_error:
+    from .rkllm_model_mock import RKLLMModel
+    RKLLM_BACKEND = "mock"
+    logger.warning(
+        "Falling back to mock RKLLM backend because the runtime could not be imported: %s",
+        import_error,
+    )
 
 
 class ModelManager:
@@ -46,6 +56,7 @@ class ModelManager:
             self._instance_lock = threading.Lock()
             self.initialized = True
             logger.info(f"ModelManager initialized with models_dir: {self.models_dir}")
+            logger.info(f"RKLLM backend mode: {RKLLM_BACKEND}")
             self._discover_models()
     
     def _create_friendly_name_from_filename(self, filename: str) -> str:

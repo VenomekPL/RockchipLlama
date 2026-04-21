@@ -2,7 +2,6 @@
 RKLLM Model Wrapper
 Handles RKLLM runtime integration and inference
 """
-import ctypes
 import os
 import logging
 from typing import Optional, Callable, List
@@ -31,10 +30,8 @@ class RKLLMModel:
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"Model file not found: {model_path}")
         
-        if not os.path.exists(lib_path):
-            raise FileNotFoundError(f"RKLLM library not found: {lib_path}")
-        
-        logger.info(f"Initializing RKLLM model: {Path(model_path).name}")
+        # In mock mode we intentionally do not require a real RKLLM shared library.
+        logger.info(f"Initializing mock RKLLM model: {Path(model_path).name}")
         
     def load(self, max_context_len: int = 512, num_npu_core: int = 3):
         """
@@ -45,14 +42,7 @@ class RKLLMModel:
             num_npu_core: Number of NPU cores to use (RK3588 has 3)
         """
         try:
-            # Load RKLLM library
-            self.lib = ctypes.CDLL(self.lib_path)
-            
-            # TODO: Implement RKLLM initialization
-            # This is a placeholder - actual implementation will use ctypes
-            # to call rkllm_init() with proper parameters
-            
-            logger.info(f"Model loaded successfully with {num_npu_core} NPU cores")
+            logger.info(f"Mock model loaded successfully with {num_npu_core} NPU cores")
             logger.info(f"Max context length: {max_context_len}")
             
         except Exception as e:
